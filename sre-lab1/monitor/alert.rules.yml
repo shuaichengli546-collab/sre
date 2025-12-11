@@ -1,0 +1,43 @@
+groups:
+- name: sre-basic
+  rules:
+  - alert: HighCPU
+    expr: avg(rate(process_cpu_seconds_total{job="node"}[2m])) * 100 > 80
+    for: 2m
+    labels: {severity: warning}
+    annotations:
+      summary: "High CPU usage"
+      description: "Instance {{ $labels.instance }} CPU > 80% for 2m"
+
+  - alert: HighMemory
+    expr: node_memory_Active_bytes / node_memory_MemTotal_bytes * 100 > 80
+    for: 2m
+    labels: {severity: warning}
+    annotations:
+      summary: "High memory usage"
+      description: "Instance {{ $labels.instance }} MEM > 80%"
+
+  - alert: HighDisk
+    expr: (node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} - node_filesystem_free_bytes{fstype!~"tmpfs|overlay"}) / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} * 100 > 80
+    for: 5m
+    labels: {severity: warning}
+    annotations:
+      summary: "Disk usage high"
+      description: "Disk > 80% on {{ $labels.instance }}"
+
+  - alert: SlowHTTP
+    expr: probe_duration_seconds{job="blackbox_http"} > 0.5
+    for: 1m
+    labels: {severity: critical}
+    annotations:
+      summary: "HTTP latency >500ms"
+      description: "Target {{ $labels.instance }} >500ms"
+
+  - alert: HTTPDown
+    expr: probe_success{job="blackbox_http"} == 0
+    for: 1m
+    labels: {severity: critical}
+    annotations:
+      summary: "HTTP down"
+      description: "Target {{ $labels.instance }} is down"
+

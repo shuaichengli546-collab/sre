@@ -1,0 +1,43 @@
+{
+  "title": "SRE Lab Overview",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "HTTP Latency (Blackbox)",
+      "targets": [
+        { "expr": "probe_duration_seconds{job=\"blackbox_http\"}" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "HTTP Up",
+      "targets": [
+        { "expr": "probe_success{job=\"blackbox_http\"}" }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "CPU %",
+      "targets": [
+        { "expr": "avg(rate(process_cpu_seconds_total{job=\"node\"}[2m]))*100" }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Memory %",
+      "targets": [
+        { "expr": "node_memory_Active_bytes / node_memory_MemTotal_bytes * 100" }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Disk Used %",
+      "targets": [
+        { "expr": "(node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"}-node_filesystem_free_bytes{fstype!~\"tmpfs|overlay\"})/node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"}*100" }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}
+
